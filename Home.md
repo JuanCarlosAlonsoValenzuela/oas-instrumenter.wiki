@@ -82,6 +82,42 @@ Note that the nesting hierarchy is represented using the “&” character as a 
 In addition to these array-type properties, the Listing above also contains a nested object (return.linked_from, lines 39-53) with two primitive properties (return.linked_from.id and return.linked_from.uri), for which it is not necessary to create a new nesting level.
 
 ## Generation of data trace file
+A data trace file contains the values assigned to each of the program variables (each of them belonging to a program point previously defined in the declaration file) throughout its execution. The Listing below contains a fragment of a data trace file corresponding to an input program point. As in the declaration file, the ENTER program points of the same test case will be identical, differing only by their name (line 1).
+
+Listing ENTER data trace
+
+Each representation of a program point in a data trace file has the following components:
+
+* Program point name (line 1)
+* For each variable:
+  - Variable name (lines 2, 5, 8 and 11)
+  - Variable value (lines 3, 6, 9 and 12):
+       - If the variable is numeric, its value will be a sequence of digits that may be preceded by a minus sign. In the case of double type variables, a period may be used to indicate decimal digits.
+       - If the variable is a string, its value must be enclosed in double quotes.
+       - If the variable is an object, it will be represented by a hashcode, without quotation marks.
+       - If the variable is an array, the array elements will be separated by spaces. The array elements will be between the characters “[” and “]”.
+  - Modified bit (lines 4, 7, 10 and 13): Its value will be 1 if the variable has been assigned, and 0 otherwise.
+
+The Listing below shows the structure that the complete data trace file will have for the running example, composed by a single test case. Note that each EXIT must be accompanied by its corresponding ENTER and that the same pair of inputs and outputs may be repeated in the same test if there is more than one element within an array of objects, as is the case for elements of type artist (lines 13-22).
+
+Listing data trace structure
+
+The Listing below shows the value of the EXIT program point for the first nesting level of the response. As in the declaration file, when declaring an EXIT program point it is necessary to include the input variables at the beginning again.
+
+Listing EXIT1 data trace
+
+In addition to two primitive variables (\texttt{return.total} and \texttt{return.href}), this EXIT contains a property of type array of objects (return.items), which is represented by two variables, an object type variable  acting as pointer represented by a hashcode (lines 13-15) and the variable containing the array elements, represented in this case by hashcodes (lines 16-18).
+
+Next, a pair of program points (an ENTER and an EXIT) will be added for each element of the object array, as return.items contains only one element, only one ENTER and one EXIT will be generated, the latter represented in the Extract below. This program point contains the nested object return.linked.linked_from (lines 31-39), the array of objects return.artists (lines 7-12), and the array of strings return.available.markets (lines 13-18). In the case of return.available.markets, since it is an array with primitive elements, it is not necessary to define a new nesting level to detect invariants (such as LENGTH(return.markets)==2).
+
+Listing EXIT2 data trace
+
+Finally, two pairs of ENTER and EXIT will be generated, one for each element of return.artists.
+
+Listing EXIT3 data trace
+
+
+
 
 
 
