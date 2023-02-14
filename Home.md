@@ -25,7 +25,7 @@ To explain in detail the structure of a declaration file and exemplify the instr
 
 This operation receives parameters of different datatypes (`id` and `market` are strings, whereas `limit` is numeric) which are sent in different parts of the HTTP request (path and query). On the other hand, there are two possible types of response, each with its corresponding status code (lines 25 and 68).
 
-The format of the response with code 200 illustrates the most common characteristics of the responses returned by an API, containing properties of different primitive datatypes (numeric, strings and  booleans), arrays of objects (property `items` on lines 36-67, and property `artists` on lines 39-47), arrays of primitive types (`available_markets`, lines 49-52, is an array of strings) and objects nested inside objects (each element of the object array `items` contains as a property an object `linked_from`, lines 61-67).
+The format of the response with code 200 illustrates the most common characteristics of the responses returned by an API, containing properties of different primitive datatypes (numeric, strings and  booleans), arrays of objects (property `items` on lines 36-67, and property `artists` on lines 34-47), arrays of primitive types (`available_markets`, lines 49-52, is an array of strings) and objects nested inside objects (each element of the object array `items` contains as a property an object `linked_from`, lines 61-67).
 
 The Listing below displays a JSON that follows the response format of the 200-code responses.
 
