@@ -106,7 +106,7 @@ The Listing below shows the value of the EXIT program point for the first nestin
 
 ![First data trace EXIT nesting level](https://i.imgur.com/Y8Uec0e.png)
 
-In addition to two primitive variables (\texttt{return.total} and \texttt{return.href}), this EXIT contains a property of type array of objects (return.items), which is represented by two variables, an object type variable  acting as pointer represented by a hashcode (lines 13-15) and the variable containing the array elements, represented in this case by hashcodes (lines 16-18).
+In addition to two primitive variables (`return.total` and `return.href`), this EXIT contains a property of type array of objects (`return.items`), which is represented by two variables, an object type variable  acting as pointer represented by a hashcode (lines 13-15) and the variable containing the array elements, represented in this case by hashcodes (lines 16-18).
 
 Next, a pair of program points (an ENTER and an EXIT) will be added for each element of the object array, as `return.items` contains only one element, only one ENTER and one EXIT will be generated, the latter represented in the Listing below. This program point contains the nested object `return.linked.linked_from` (lines 31-39), the array of objects `return.artists` (lines 7-12), and the array of strings `return.available.markets` (lines 13-18). In the case of `return.available.markets`, since it is an array with primitive elements, it is not necessary to define a new nesting level to detect invariants (such as `All the elements of return.markets have length 2`).
 
