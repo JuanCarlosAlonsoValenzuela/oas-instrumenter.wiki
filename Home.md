@@ -67,7 +67,7 @@ The Listing above shows the program point that specifies the format of the API o
 
 When declaring an EXIT program point, it is necessary to include the input variables at the beginning again, which allows detecting invariants that compare variables of the inputs to variables of the outputs, such as `input.limit >= size(return.items[])`.
 
-The output variables are found from line 5 of the Listing, where the object return, which contains all the fields of the response as properties, is found. Note that, in this case, its var-kind is return instead of variable.
+The output variables are found from line 5 of the Listing, where the object `return`, which contains all the fields of the response as properties, is found. Note that, in this case, its var-kind is return instead of variable.
 
 As mentioned in describing the format of the response in the illustrative example, the `items` property of the response (`return.items` in the declaration file), is an array of object-like elements, each of which represents a song or track. When specifying an array property in a declaration, it is necessary to use two variables, one of type object represented by a hashcode that acts as a pointer (lines 19-23), and one of type array containing the array elements (lines 24-29).
 
