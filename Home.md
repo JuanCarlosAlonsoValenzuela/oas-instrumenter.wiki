@@ -41,7 +41,7 @@ Using different program points depending on the response code allows, among othe
 
 Thus, for the program point that models inputs for which a valid output has been returned (`getAlbumTracks&200():::ENTER`), invariants that model this behavior will be obtained (`input. limit >= 1`,  `LENGTH(input.market)==2` and `LENGTH(input.id)==22`) that will not necessarily be present in the inputs of API requests that have returned a validation error (`getAlbumTracks&400()::::ENTER`).
 
-Program points representing inputs will have exactly the same structure, differing only by their name (line 1), the Listing below shows an example of an input program point.
+Program points representing inputs will have exactly the same structure, differing only by their name (line 1), the Listing below shows an example of an ENTER program point.
 
 ![Example of ENTER program point](https://i.imgur.com/Z56NWgh.png)
 
