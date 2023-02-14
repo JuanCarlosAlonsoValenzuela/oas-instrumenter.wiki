@@ -35,7 +35,7 @@ Beet would use the OAS from specification to generate a declaration file contain
 
 ![Structure of declaration file](https://i.imgur.com/zHmmal0.png)
 
-The declaration file starts by specifying the version of the file format (line 1), followed by all the program points of the API to be instrumented (in this case, it will be only ENTER and EXIT program points). There will be at least one ENTER and EXIT program point for each response code; each property of type array of object will have its own ENTER and EXIT program points.
+The declaration file starts by specifying the version of the file format (line 1), followed by all the program points of the API to be instrumented (in this case, it will be only ENTER and EXIT program points). There will be at least one ENTER and EXIT program point for each response code; each property of type array of objects will have its own ENTER and EXIT program points.
 
 Using different program points depending on the response code allows, among other things, to detect invariants in the inputs that indicate the reasons why a certain type of response has been obtained. For example, if the Spotify API is well implemented, it should return a validation error (code 400) if the user enters invalid values for the numeric parameter `limit` (0 or a negative value) or for the string parameters `market` or `id` (For example, with an incorrect length).
 
