@@ -1,0 +1,88 @@
+## Table of contents
+
+1. [AGORA overview](#agora-overview)
+1. [Generation of declaration file](#generation-of-declaration-file)
+1. [Generation of data trace file](#generation-of-data-trace-file)
+
+## AGORA overview
+The image below shows an overview of AGORA, an approach for the automated generation of test oracles for REST APIs. At the core of the approach is Beet, a novel Daikon instrumenter. Beet receives two inputs:
+
+1. The OAS specification of the API under test.
+1. A set of API requests with their corresponding responses. 
+
+As a result, Beet returns an instrumentation of the API requests consisting on a declaration file (describing the format of the API operations inputs and outputs) and a data trace file (specifying the values assigned to each input parameter and response field in each API call). This instrumentation is then processed by our customized version of Daikon, resulting in a set of likely invariants that can be potentially used as test oracles, once confirmed by the developer.
+
+![AGORA workflow](https://i.imgur.com/Y6l3kqC.png)
+
+The following sections describe the functionality of Beet through a running example.
+
+## Generation of declaration file
+A declaration file specifies the structure of all the points of a program, including classes, objects, inputs and outputs of all the methods and functions that compose it. Since we are working in a black box testing context where we do not have access to the API source code, the only types of program points returned by Beet will be those that model the format of the inputs (ENTER) and outputs (EXIT).
+
+To explain in detail the structure of a declaration file and exemplify the instrumentation process without showing redundant information, a simplified version of the ``Get Album Tracks'' operation of the Spotify API, shown in the Listing below, will be used as an example.
+
+Listing OAS
+
+This operation receives parameters of different datatypes (id and market are strings, whereas limit is numeric) which are sent in different parts of the HTTP request (path and query). On the other hand, there are two possible types of response, each with its corresponding status code (lines 25 and 68).
+
+The format of the response with code 200 illustrates the most common characteristics of the responses returned by an API, containing properties of different primitive datatypes (numeric, strings and  ooleans), arrays of objects (property items on lines 36-67, and property artists on lines 39-47), arrays of primitive types (available, lines 49-52, is an array of strings) and objects nested inside objects (each element of the object array items, contains as a property an object linked_from, lines 61-67).
+
+The Listing below displays a JSON that follows the response format of the 200-code responses.
+
+Listing JSON response
+
+Beet would use the OAS from specification to generate a declaration file containing the input and output formats for each of the operations. This DeclsFile would follow the structure shown in the Listing below.
+
+Listing declaration file
+
+The declaration file starts by specifying the version of the file format (line 1), followed by all the program points of the API to be instrumented (in this case, it will be only ENTER and EXIT program points). There will be at least one ENTER and EXIT program point for each response code; each property of type array of object will have its own ENTER and EXIT program points.
+
+Using different program points depending on the response code allows, among other things, to detect invariants in the inputs that indicate the reasons why a certain type of response has been obtained. For example, if the Spotify API is well implemented, it should return a validation error (code 400) if the user enters invalid values for the numeric parameter limit (0 or a negative value) or for the string parameters market or id (For example, with an incorrect length).
+
+Thus, for the program point that models inputs for which a valid output has been returned (getAlbumTracks&200():::ENTER), invariants that model this behavior will be obtained (input. limit >= 1,  LENGTH(input.market)==2 and LENGTH(input.id)==22) that will not necessarily be present in the inputs of API requests that have returned a validation error (getAlbumTracks&400()::::ENTER).
+
+Program points representing inputs will have exactly the same structure, differing only by their name (line 1), the Listing below shows an example of an input program point.
+
+Listing ENTER program point
+
+Each program point begins with the specification of its name (line 1) followed by the type of program point (line 2). This is followed by the declarations of all variables involved in the program point. In this Listing, there is a variable of type object (input) that represents the whole input, with its properties being the different input parameters (input.id, input.market and input.limit). Each variable can contain the following fields:
+
+* **var-kind \<kind\>:** Specifies the variable type. In our context, its possible values are:
+  - **variable:** Used for input variables.
+  - **return:** Used for output variables.
+  - **field \<var-name\>:** Used for sub-properties of variables.
+  - **array:** Used if the variable represents the elements of an array.
+
+* **enclosing-var \<enclosing-var-name\>:** Used if the variable is a property of a variable of type object.
+
+* **dec-type \<language-declaration\>:** Name of the variable datatype used in the original program. Primitive types must follow Java naming conventions (int, boolean, double or java.lang.String), whereas any value is accepted for objects.
+
+* **rep-type \<daikon-type\>:** Specified the Daikon datatype used for representing the variable in the data trace file. The values of this field can be either int, boolean, double or java.lang.String for primitive variables, or hashcode for variables of type object.
+
+* **array \<dim\>:** Number of dimensions of the array. Its value can be either 1 if the variable is an array, and 0 otherwise. The default value is 0.
+
+Listing EXIT1 program point
+
+The Listing above shows the program point that specifies the format of the API output when it returns a 200 code. The EXIT program points are numbered (line 1) and labeled as subexit (line 2). This is because, in other programming languages, a method may have several exits on different lines, which Daikon joins when reporting invariants.
+
+When declaring an EXIT program point, it is necessary to include the input variables at the beginning again, which allows detecting invariants that compare variables of the inputs to variables of the outputs, such as input.limit >= size(return.items[]).
+
+The output variables are found from line 5 of the Listing, where the object return, which contains all the fields of the response as properties, is found. Note that, in this case, its var-kind is return instead of variable.
+
+As mentioned in describing the format of the response in the illustrative example, the items property of the response (return.items in the declaration file), is an array of object-like elements, each of which represents a song or track. When specifying an array property in a declaration, it is necessary to use two variables, one of type object represented by a hashcode that acts as a pointer (lines 19-23), and one of type array containing the array elements (lines 24-29).
+
+The second variable, the one that defines the array elements, is declared as an array type (line 25), so it is necessary to specify that its dimensionality is not 0 (line 27), and its enclosing-var is the pointer (line 26). Since return.items is an array of objects, its representation will be an array of hashcodes (line 29).
+
+Using only the hashcode of the elements of arrays of objects, no invariants related to these objects can be extracted, except those related to the size of the array, such as input.limit >= size(return.items[]). For this reason, a new program point is defined whose variables are the properties of the object type that compose it.
+
+Listing EXIT2 program point
+
+Note that the nesting hierarchy is represented using the “&” character as a separator to distinguish the different nesting levels (line 1). This program point contains two arrays, one of objects (lines 9-19) and one of strings (lines 20-30). Although it will be necessary to define a new nesting level (200&items&artists) for the array of objects, this will not occur with the array of strings, since the elements that compose it can be represented in a data trace file without resorting to a new nesting level.
+
+In addition to these array-type properties, the Listing above also contains a nested object (return.linked_from, lines 39-53) with two primitive properties (return.linked_from.id and return.linked_from.uri), for which it is not necessary to create a new nesting level.
+
+## Generation of data trace file
+
+
+
+
