@@ -19,7 +19,7 @@ The following sections describe the functionality of Beet through a running exam
 ## Generation of declaration file
 A declaration file specifies the structure of all the points of a program, including classes, objects, inputs and outputs of all the methods and functions that compose it. Since we are working in a black box testing context where we do not have access to the API source code, the only types of program points returned by Beet will be those that model the format of the inputs (ENTER) and outputs (EXIT).
 
-To explain in detail the structure of a declaration file and exemplify the instrumentation process without showing redundant information, a simplified version of the ``Get Album Tracks'' operation of the Spotify API, shown in the Listing below, will be used as an example.
+To explain in detail the structure of a declaration file and exemplify the instrumentation process without showing redundant information, a simplified version of the "Get Album Tracks" operation of the Spotify API, shown in the Listing below, will be used as an example.
 
 ![OAS example](https://i.imgur.com/HZbivGu.png)
 
